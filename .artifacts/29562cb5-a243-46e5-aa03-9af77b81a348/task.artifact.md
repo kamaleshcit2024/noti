@@ -1,0 +1,5 @@
+- [x] Create Vector Logo `ic_noti_logo.xml`
+- [x] Update app icon in `AndroidManifest.xml`
+- [x] Update `SettingsUiState` and `SettingsViewModel` with profile fields
+- [x] Add Profile UI to `SettingsScreen.kt`
+- [x] Verify changes on device

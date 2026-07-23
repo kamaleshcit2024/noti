@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">NOTI</string>
+    <string name="notification_listener_label">NOTI Notification Listener</string>
+    <string name="notification_access_required">Notification access required</string>
+    <string name="notification_access_description">NOTI needs notification access to read and prioritize your notifications.</string>
+    <string name="grant_access">Grant Access</string>
+    <string name="inbox">Inbox</string>
+    <string name="tasks">Tasks</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="settings">Settings</string>
+</resources>
