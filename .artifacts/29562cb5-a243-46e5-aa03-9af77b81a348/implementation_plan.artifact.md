@@ -1,41 +1,35 @@
-# Implementation Plan: Update Logo and Profile Section
+# Implementation Plan: Deduplicate Notifications in Inbox
 
-The user wants to replace the current app logo with a provided bell icon and update the "profile section" of the app. Since a dedicated profile section doesn't exist, I will add one to the Settings screen.
+The user reported that the app shows the same notification multiple times. This happens because `NotiListenerService` receives multiple events for the same notification (e.g., during updates or summary changes) and currently inserts a new record every time.
 
 ## User Review Required
 
-> [!IMPORTANT]
-> **Profile Data**: I will add basic profile fields (Name and Email) to the Settings screen. These will be stored locally in `SharedPreferences` as there is currently no backend integration for user profiles.
-> **Logo Implementation**: I will recreate the provided bell icon as a Vector Drawable to ensure it looks sharp at all resolutions.
+> [!NOTE]
+> **Deduplication Strategy**: I will implement content-based deduplication. If a notification arrives with the exact same Package Name, Title, and Text as an existing one, it will **update** the existing entry (refreshing the timestamp) instead of creating a duplicate. This ensures the Inbox stays clean while still showing the most recent activity.
 
 ## Proposed Changes
 
-### Resources
+### Data Layer
 
-#### [NEW] [ic_noti_logo.xml](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/res/drawable/ic_noti_logo.xml)
-- Create a vector drawable representing the teal circle with a white bell outline.
+#### [MODIFY] [NotificationEntity.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/data/local/entity/NotificationEntity.kt)
+- Add a unique index on `packageName`, `title`, and `text` to the `@Entity` annotation.
+- This allows the database to enforce uniqueness of the content.
 
-#### [MODIFY] [AndroidManifest.xml](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/AndroidManifest.xml)
-- Update `android:icon` and `android:roundIcon` to use `@drawable/ic_noti_logo`.
+#### [MODIFY] [NotificationDao.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/data/local/dao/NotificationDao.kt)
+- Ensure the `insert` method uses `OnConflictStrategy.REPLACE`. (It already does, but the unique index will now trigger it for duplicates).
 
-### UI: Settings & Profile
+### Service Layer
 
-#### [MODIFY] [SettingsViewModel.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/ui/settings/SettingsViewModel.kt)
-- Add `userName` and `userEmail` to `SettingsUiState`.
-- Add functions to save name and email to `SharedPreferences`.
-
-#### [MODIFY] [SettingsScreen.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/ui/settings/SettingsScreen.kt)
-- Add a "Profile" section at the top of the screen.
-- Include an avatar (using the new logo) and text fields for Name and Email.
+#### [MODIFY] [NotiListenerService.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/service/NotiListenerService.kt)
+- (Optional) Filter out common noisy notifications (like ongoing progress bars) if they don't have useful text.
 
 ## Verification Plan
 
 ### Automated Steps
-- Build the project to ensure no resource or compilation errors.
-- Verify that the new logo is correctly referenced in the manifest.
+- Build the app to verify the Room schema change (might require a migration or `fallbackToDestructiveMigration`).
+- Since it's a new app, `fallbackToDestructiveMigration` is likely already enabled or acceptable.
 
 ### Manual Verification
-- Open the app and navigate to Settings.
-- Verify the new Profile section is visible and functional.
-- Restart the app and verify the profile data is persisted.
-- Check the app launcher on the device/emulator to verify the new logo.
+- Send a test notification to the device.
+- Update that notification (e.g., by sending the same message again or an app updating its own notification).
+- Verify that only one entry exists in the "Inbox" and its timestamp reflects the latest update.

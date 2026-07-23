@@ -1,5 +1,3 @@
-- [x] Create Vector Logo `ic_noti_logo.xml`
-- [x] Update app icon in `AndroidManifest.xml`
-- [x] Update `SettingsUiState` and `SettingsViewModel` with profile fields
-- [x] Add Profile UI to `SettingsScreen.kt`
-- [x] Verify changes on device
+- [x] Add unique Index to `NotificationEntity`
+- [x] Increment `NotiDatabase` version to 2
+- [x] Build and verify on Moto G67 5G

@@ -9,7 +9,7 @@ import com.noti.app.data.local.entity.TaskEntity
 
 @Database(
     entities = [NotificationEntity::class, TaskEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class NotiDatabase : RoomDatabase() {

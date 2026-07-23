@@ -1,11 +1,15 @@
 package com.noti.app.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.noti.app.domain.model.NotificationItem
 import com.noti.app.domain.model.Priority
 
-@Entity(tableName = "notifications")
+@Entity(
+    tableName = "notifications",
+    indices = [Index(value = ["packageName", "title", "text"], unique = true)]
+)
 data class NotificationEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val packageName: String,
