@@ -131,6 +131,55 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 
         HorizontalDivider()
 
+        Text(text = "Pro Features", style = MaterialTheme.typography.titleMedium)
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Contextual Priority", style = MaterialTheme.typography.bodyMedium)
+                        Text("Boost priorities based on location", style = MaterialTheme.typography.labelSmall)
+                    }
+                    Switch(checked = true, onCheckedChange = {})
+                }
+                
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("AI Smart Replies", style = MaterialTheme.typography.bodyMedium)
+                        Text("One-tap suggested replies", style = MaterialTheme.typography.labelSmall)
+                    }
+                    Switch(checked = true, onCheckedChange = {})
+                }
+                
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Notification Digests", style = MaterialTheme.typography.bodyMedium)
+                        Text("Bundle low priority items", style = MaterialTheme.typography.labelSmall)
+                    }
+                    Switch(checked = true, onCheckedChange = {})
+                }
+            }
+        }
+
+        HorizontalDivider()
+
+        Text(text = "Locations", style = MaterialTheme.typography.titleMedium)
+        
+        state.locations.forEach { loc ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(loc.id, style = MaterialTheme.typography.bodyMedium)
+                    Text(String.format("%.4f, %.4f", loc.latitude, loc.longitude), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        
+        Button(onClick = { /* In a real app, open map picker */ }, modifier = Modifier.fillMaxWidth()) {
+            Text("Set Home/Work Locations")
+        }
+
+        HorizontalDivider()
+
         Text(text = "Preferences", style = MaterialTheme.typography.titleMedium)
 
         var focusExpanded by remember { mutableStateOf(false) }

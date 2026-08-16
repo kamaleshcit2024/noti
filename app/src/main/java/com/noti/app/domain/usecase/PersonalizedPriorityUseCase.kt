@@ -5,12 +5,14 @@ import com.noti.app.domain.model.NotificationItem
 import com.noti.app.domain.model.Priority
 import com.noti.app.domain.repository.CustomPriorityRepository
 import com.noti.app.domain.repository.UserPreferenceRepository
+import com.noti.app.service.ContextManager
 import java.util.Calendar
 import javax.inject.Inject
 
 class PersonalizedPriorityUseCase @Inject constructor(
     private val userPreferenceRepository: UserPreferenceRepository,
-    private val customPriorityRepository: CustomPriorityRepository
+    private val customPriorityRepository: CustomPriorityRepository,
+    private val contextManager: ContextManager
 ) {
     suspend operator fun invoke(
         notification: NotificationItem,
@@ -19,6 +21,7 @@ class PersonalizedPriorityUseCase @Inject constructor(
         focusMode: String
     ): NotificationItem {
         val reasons = mutableListOf<String>()
+        val userContext = contextManager.getCurrentUserContext()
 
         // 1. Check Custom Priority Rules (Highest Weight/Override)
         val customRules = customPriorityRepository.getAll()
@@ -81,6 +84,15 @@ class PersonalizedPriorityUseCase @Inject constructor(
         } else if (focusMode == "WORK" && isWorkApp(notification.packageName)) {
             totalScore += 10f
             reasons.add("Matches your Work focus")
+        }
+
+        // Location context boost
+        if (userContext.locationType == "WORK" && isWorkApp(notification.packageName)) {
+            totalScore += 15f
+            reasons.add("You are currently at Work")
+        } else if (userContext.locationType == "HOME" && !isWorkApp(notification.packageName)) {
+            totalScore += 10f
+            reasons.add("Personal time at Home")
         }
 
         val finalScore = totalScore.toInt().coerceIn(0, 100)

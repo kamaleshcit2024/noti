@@ -9,4 +9,8 @@ interface UserPreferenceRepository {
     suspend fun updateAppWeight(packageName: String, delta: Float)
     suspend fun logAction(packageName: String, actionType: String)
     suspend fun setInitialWeights(packageNames: List<String>)
+    
+    fun observeLocations(): Flow<List<com.noti.app.data.local.entity.LocationPreferenceEntity>>
+    suspend fun setLocation(id: String, lat: Double, lon: Double)
+    suspend fun getLocation(id: String): com.noti.app.data.local.entity.LocationPreferenceEntity?
 }

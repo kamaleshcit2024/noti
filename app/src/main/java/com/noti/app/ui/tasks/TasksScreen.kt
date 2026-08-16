@@ -20,16 +20,29 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noti.app.ui.components.TaskCard
 
+import android.content.Intent
+import android.provider.CalendarContract
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+
+    val onAddToCalendar: (com.noti.app.domain.model.Task) -> Unit = { task ->
+        val intent = Intent(Intent.ACTION_INSERT)
+            .setData(CalendarContract.Events.CONTENT_URI)
+            .putExtra(CalendarContract.Events.TITLE, task.title)
+            .putExtra(CalendarContract.Events.DESCRIPTION, task.description + "\n" + task.recommendation)
+            .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+        context.startActivity(intent)
+    }
 
     when {
         state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -56,7 +69,7 @@ fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
                     )
                 }
                 items(state.pending, key = { it.id }) { task ->
-                    TaskSwipeWrapper(task, { viewModel.complete(task.id) }, { viewModel.delete(task.id) })
+                    TaskSwipeWrapper(task, { viewModel.complete(task.id) }, { viewModel.delete(task.id) }, onAddToCalendar)
                 }
             }
             if (state.completed.isNotEmpty()) {
@@ -70,7 +83,7 @@ fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
                     )
                 }
                 items(state.completed, key = { it.id }) { task ->
-                    TaskSwipeWrapper(task, { viewModel.complete(task.id) }, { viewModel.delete(task.id) })
+                    TaskSwipeWrapper(task, { viewModel.complete(task.id) }, { viewModel.delete(task.id) }, onAddToCalendar)
                 }
             }
         }
@@ -79,7 +92,7 @@ fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaskSwipeWrapper(task: com.noti.app.domain.model.Task, onComplete: () -> Unit, onDelete: () -> Unit) {
+fun TaskSwipeWrapper(task: com.noti.app.domain.model.Task, onComplete: () -> Unit, onDelete: () -> Unit, onAddToCalendar: (com.noti.app.domain.model.Task) -> Unit) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = {
             if (it == SwipeToDismissBoxValue.EndToStart) {
@@ -108,6 +121,6 @@ fun TaskSwipeWrapper(task: com.noti.app.domain.model.Task, onComplete: () -> Uni
             }
         }
     ) {
-        TaskCard(task = task, onComplete = onComplete)
+        TaskCard(task = task, onComplete = onComplete, onAddToCalendar = { onAddToCalendar(task) })
     }
 }

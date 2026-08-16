@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.noti.app.domain.model.NotificationItem
 import com.noti.app.domain.repository.NotificationRepository
 import com.noti.app.domain.repository.UserPreferenceRepository
+import com.noti.app.domain.usecase.SemanticFilterUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,8 @@ import javax.inject.Inject
 @HiltViewModel
 class InboxViewModel @Inject constructor(
     private val repository: NotificationRepository,
-    private val userPreferenceRepository: UserPreferenceRepository
+    private val userPreferenceRepository: UserPreferenceRepository,
+    private val semanticFilterUseCase: SemanticFilterUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(InboxUiState())
@@ -25,13 +27,20 @@ class InboxViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             repository.observeAll().collect { notifications ->
-                _uiState.update { it.copy(notifications = notifications, isLoading = false) }
+                _uiState.update { it.copy(
+                    notifications = notifications,
+                    filtered = semanticFilterUseCase(notifications, it.searchQuery),
+                    isLoading = false
+                ) }
             }
         }
     }
 
     fun onSearchQueryChange(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
+        _uiState.update { it.copy(
+            searchQuery = query,
+            filtered = semanticFilterUseCase(it.notifications, query)
+        ) }
     }
 
     fun markRead(id: Long) = viewModelScope.launch {

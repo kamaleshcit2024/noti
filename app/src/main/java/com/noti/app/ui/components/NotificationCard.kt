@@ -119,39 +119,57 @@ fun NotificationCard(
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier.padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Info, 
-                            null, 
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = notification.priorityReason!!,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.weight(1f)
-                        )
-                        
-                        // Feedback
-                        IconButton(onClick = { onFeedback(true) }, modifier = Modifier.size(24.dp)) {
+                    Column {
+                        Row(
+                            modifier = Modifier.padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Icon(
-                                if (notification.userFeedback == true) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                null,
-                                modifier = Modifier.size(16.dp),
-                                tint = if (notification.userFeedback == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                Icons.Default.Info, 
+                                null, 
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.primary
                             )
+                            Text(
+                                text = notification.priorityReason!!,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.weight(1f)
+                            )
+                            
+                            // Feedback
+                            IconButton(onClick = { onFeedback(true) }, modifier = Modifier.size(24.dp)) {
+                                Icon(
+                                    if (notification.userFeedback == true) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                    null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (notification.userFeedback == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                )
+                            }
+                            IconButton(onClick = { onFeedback(false) }, modifier = Modifier.size(24.dp)) {
+                                Icon(
+                                    if (notification.userFeedback == false) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                                    null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (notification.userFeedback == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
+                                )
+                            }
                         }
-                        IconButton(onClick = { onFeedback(false) }, modifier = Modifier.size(24.dp)) {
-                            Icon(
-                                if (notification.userFeedback == false) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
-                                null,
-                                modifier = Modifier.size(16.dp),
-                                tint = if (notification.userFeedback == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
-                            )
+
+                        if (notification.suggestedReplies.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier
+                                    .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                notification.suggestedReplies.forEach { reply ->
+                                    SuggestionChip(
+                                        onClick = { /* In a real app, this would send the intent */ },
+                                        label = { Text(reply, style = MaterialTheme.typography.labelSmall) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }

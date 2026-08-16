@@ -41,4 +41,14 @@ class UserPreferenceRepositoryImpl @Inject constructor(
             dao.insertWeight(AppWeightEntity(packageName = pkg, weight = 0.9f))
         }
     }
+
+    override fun observeLocations(): Flow<List<com.noti.app.data.local.entity.LocationPreferenceEntity>> =
+        dao.observeLocations()
+
+    override suspend fun setLocation(id: String, lat: Double, lon: Double) {
+        dao.insertLocation(com.noti.app.data.local.entity.LocationPreferenceEntity(id, lat, lon))
+    }
+
+    override suspend fun getLocation(id: String): com.noti.app.data.local.entity.LocationPreferenceEntity? =
+        dao.getLocation(id)
 }

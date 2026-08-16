@@ -48,6 +48,8 @@ data class SettingsUiState(
     val focusMode: FocusMode = FocusMode.BALANCED,
     val quietHoursStart: Int = 22, // 10 PM
     val quietHoursEnd: Int = 7,     // 7 AM
+    val digestTimes: List<Int> = listOf(8, 13, 19), // 8 AM, 1 PM, 7 PM
+    val locations: List<com.noti.app.data.local.entity.LocationPreferenceEntity> = emptyList(),
     val installedApps: List<AppInfo> = emptyList(),
     val customPriorities: List<CustomPriorityEntity> = emptyList()
 )
@@ -90,6 +92,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             customPriorityRepository.observeAll().collect { rules ->
                 _uiState.update { it.copy(customPriorities = rules) }
+            }
+        }
+        viewModelScope.launch {
+            userPreferenceRepository.observeLocations().collect { locs ->
+                _uiState.update { it.copy(locations = locs) }
             }
         }
     }
@@ -206,6 +213,12 @@ class SettingsViewModel @Inject constructor(
     fun toggleDarkMode() {
         val current = _uiState.value.isDarkMode ?: false
         setDarkMode(!current)
+    }
+
+    fun setLocation(id: String, lat: Double, lon: Double) {
+        viewModelScope.launch {
+            userPreferenceRepository.setLocation(id, lat, lon)
+        }
     }
 
     private fun checkNotificationAccess(): Boolean {

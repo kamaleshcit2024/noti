@@ -8,6 +8,7 @@ import com.noti.app.data.local.dao.TaskDao
 import com.noti.app.data.local.dao.UserPreferenceDao
 import com.noti.app.data.local.entity.AppWeightEntity
 import com.noti.app.data.local.entity.CustomPriorityEntity
+import com.noti.app.data.local.entity.LocationPreferenceEntity
 import com.noti.app.data.local.entity.NotificationEntity
 import com.noti.app.data.local.entity.TaskEntity
 import com.noti.app.data.local.entity.UserActionEntity
@@ -18,9 +19,10 @@ import com.noti.app.data.local.entity.UserActionEntity
         TaskEntity::class,
         AppWeightEntity::class,
         UserActionEntity::class,
-        CustomPriorityEntity::class
+        CustomPriorityEntity::class,
+        LocationPreferenceEntity::class
     ],
-    version = 6,
+    version = 9,
     exportSchema = true
 )
 abstract class NotiDatabase : RoomDatabase() {

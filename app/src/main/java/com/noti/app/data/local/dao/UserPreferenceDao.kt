@@ -29,4 +29,13 @@ interface UserPreferenceDao {
 
     @Query("SELECT COUNT(*) FROM user_actions WHERE packageName = :packageName AND actionType = :action")
     suspend fun getActionCount(packageName: String, action: String): Int
+
+    @Query("SELECT * FROM location_preferences")
+    fun observeLocations(): Flow<List<com.noti.app.data.local.entity.LocationPreferenceEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLocation(entity: com.noti.app.data.local.entity.LocationPreferenceEntity)
+
+    @Query("SELECT * FROM location_preferences WHERE id = :id")
+    suspend fun getLocation(id: String): com.noti.app.data.local.entity.LocationPreferenceEntity?
 }

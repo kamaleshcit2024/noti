@@ -10,6 +10,7 @@ import com.noti.app.domain.usecase.CheapFilterUseCase
 import com.noti.app.domain.usecase.ClassifyPriorityUseCase
 import android.util.Log
 import com.noti.app.domain.usecase.ExtractTasksUseCase
+import com.noti.app.domain.usecase.GenerateSmartRepliesUseCase
 import com.noti.app.domain.usecase.PersonalizedPriorityUseCase
 import com.noti.app.domain.usecase.RuleBasedTaskExtractorUseCase
 import com.noti.app.domain.usecase.SummarizeNotificationUseCase
@@ -30,6 +31,7 @@ class LlmProcessingWorker @AssistedInject constructor(
     private val classifyPriorityUseCase: ClassifyPriorityUseCase,
     private val extractTasksUseCase: ExtractTasksUseCase,
     private val ruleBasedTaskExtractorUseCase: RuleBasedTaskExtractorUseCase,
+    private val generateSmartRepliesUseCase: GenerateSmartRepliesUseCase,
     private val personalizedPriorityUseCase: PersonalizedPriorityUseCase
 ) : CoroutineWorker(context, params) {
 
@@ -95,7 +97,11 @@ class LlmProcessingWorker @AssistedInject constructor(
                 
                 finalTasks.forEach { taskRepository.insert(it) }
 
-                // Phase 5: Personalization Engine
+                // Phase 5: Smart Replies
+                val replies = generateSmartRepliesUseCase(notification, apiKey, baseUrl)
+                Log.d("LlmWorker", "Smart replies found: ${replies.size}")
+
+                // Phase 6: Personalization Engine
                 val personalizedNotification = personalizedPriorityUseCase(
                     notification = notification,
                     baseAiPriority = basePriority,
@@ -107,6 +113,7 @@ class LlmProcessingWorker @AssistedInject constructor(
                 notificationRepository.update(
                     personalizedNotification.copy(
                         summary = summary,
+                        suggestedReplies = replies,
                         processedByLlm = true
                     )
                 )

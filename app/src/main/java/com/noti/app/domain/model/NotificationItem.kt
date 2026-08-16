@@ -15,6 +15,8 @@ data class NotificationItem(
     val userReplied: Boolean = false,
     val responseTimeMs: Long? = null,
     val hourOfDay: Int = 0,
+    val isDigest: Boolean = false,
+    val suggestedReplies: List<String> = emptyList(),
     val timestamp: Long = System.currentTimeMillis(),
     val isRead: Boolean = false,
     val isPinned: Boolean = false,

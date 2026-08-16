@@ -1,13 +1,13 @@
 package com.noti.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -23,6 +23,7 @@ import com.noti.app.domain.model.Task
 fun TaskCard(
     task: Task,
     onComplete: () -> Unit,
+    onAddToCalendar: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     OutlinedCard(
@@ -73,6 +74,16 @@ fun TaskCard(
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (!task.isCompleted) {
+                IconButton(onClick = onAddToCalendar) {
+                    Icon(
+                        Icons.Default.CalendarToday,
+                        contentDescription = "Add to Calendar",
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }

@@ -17,3 +17,11 @@ data class UserActionEntity(
     val actionType: String, // OPENED, DISMISSED, REPLIED, IGNORED
     val timestamp: Long = System.currentTimeMillis()
 )
+
+@Entity(tableName = "location_preferences")
+data class LocationPreferenceEntity(
+    @PrimaryKey val id: String, // "HOME", "WORK"
+    val latitude: Double,
+    val longitude: Double,
+    val radius: Float = 200f // meters
+)
