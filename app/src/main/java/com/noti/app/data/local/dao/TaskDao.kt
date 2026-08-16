@@ -28,6 +28,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE notificationId = :notificationId ORDER BY id DESC")
     fun observeByNotification(notificationId: Long): Flow<List<TaskEntity>>
 
+    @Query("SELECT COUNT(*) FROM tasks WHERE notificationId = :notificationId")
+    suspend fun countTasksForNotification(notificationId: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: TaskEntity): Long
 

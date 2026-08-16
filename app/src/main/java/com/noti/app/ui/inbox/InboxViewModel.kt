@@ -2,7 +2,9 @@ package com.noti.app.ui.inbox
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.noti.app.domain.model.NotificationItem
 import com.noti.app.domain.repository.NotificationRepository
+import com.noti.app.domain.repository.UserPreferenceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class InboxViewModel @Inject constructor(
-    private val repository: NotificationRepository
+    private val repository: NotificationRepository,
+    private val userPreferenceRepository: UserPreferenceRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(InboxUiState())
@@ -32,15 +35,32 @@ class InboxViewModel @Inject constructor(
     }
 
     fun markRead(id: Long) = viewModelScope.launch {
-        repository.markRead(id)
+        val notification = repository.getById(id)
+        if (notification != null && !notification.isRead) {
+            val responseTime = System.currentTimeMillis() - notification.timestamp
+            repository.update(
+                notification.copy(
+                    isRead = true,
+                    userOpened = true,
+                    responseTimeMs = responseTime
+                )
+            )
+        }
     }
 
     fun delete(id: Long) = viewModelScope.launch {
         repository.delete(id)
     }
 
-    fun togglePin(notification: com.noti.app.domain.model.NotificationItem) =
+    fun togglePin(notification: NotificationItem) =
         viewModelScope.launch {
             repository.update(notification.copy(isPinned = !notification.isPinned))
+        }
+
+    fun giveFeedback(notification: NotificationItem, correct: Boolean) =
+        viewModelScope.launch {
+            repository.update(notification.copy(userFeedback = correct))
+            val delta = if (correct) 0.05f else -0.1f
+            userPreferenceRepository.updateAppWeight(notification.packageName, delta)
         }
 }

@@ -20,6 +20,7 @@ data class LlmResponse(
 @Serializable
 data class ExtractionResult(
     val tasks: List<ExtractedTask> = emptyList(),
+    val summary: String = "",
     @SerialName("overall_urgency") val overallUrgency: String = "NONE",
     val recommendation: String = ""
 ) {

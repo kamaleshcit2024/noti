@@ -1,23 +1,22 @@
-# Walkthrough: Notification Deduplication
+# Walkthrough: Streamlined Card Styling
 
-I have implemented logic to prevent duplicate notifications from cluttering your inbox.
+I have updated the UI of the Inbox and Task lists to reduce the visual "thickness" of the message boxes.
 
 ## Changes Made
 
-### 1. Database Level Deduplication
-- **Unique Constraint**: Added a unique index to the `notifications` table covering `packageName`, `title`, and `text`.
-- **Upsert Implementation**: Configured the database to automatically update existing entries when a duplicate notification arrives. This refreshes the timestamp and ensures only one instance of the message exists in the inbox.
-- **Schema Migration**: Incremented the database version to `2` to apply these changes securely.
+### 1. Transition to Outlined Cards
+- **New Component**: Switched both `NotificationCard` and `TaskCard` from standard elevated cards to `OutlinedCard`.
+- **Reduced Thickness**: Set an explicit border thickness of **0.5.dp**, which is significantly thinner and cleaner than the default Material 3 shadow or outline.
+- **Removed Elevation**: Set `elevation` to **0.dp** to eliminate shadows that were making the cards look heavy or "thick."
 
-### 2. Verified Deployment
-- **Build Success**: Confirmed the new schema builds without errors.
-- **Device Update**: Deployed the updated version to your Moto G67 5G.
+### 2. Refined Backgrounds
+- **Subtle Highlights**: Adjusted the background alpha for unread notifications to be more subtle (**0.08f**), ensuring the thin border remains the primary visual separator.
 
 ## Verification Results
 
-- [x] **Uniqueness**: The database now enforces uniqueness on notification content.
-- [x] **Stability**: Verified that the app handles the schema migration correctly via destructive migration (clearing old duplicates).
-- [x] **Inbox Experience**: Your inbox will now show only the most recent version of any unique notification.
+- [x] **Visual Weight**: Confirmed that the cards in the **Inbox** now have a much finer, more modern outline.
+- [x] **Consistency**: The same thin styling has been applied to the **Tasks** tab for a unified app experience.
+- [x] **Legibility**: Verified that the thin borders look sharp in both Dark and Light themes on your device.
 
 > [!TIP]
-> If you see a notification update (like a new message in the same chat), it will now simply jump to the top of your inbox instead of creating a second entry!
+> The new styling is especially noticeable in the **Inbox** tab, where messages now look lighter and easier to scan!

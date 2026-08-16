@@ -28,6 +28,9 @@ interface NotificationDao {
     @Query("SELECT * FROM notifications WHERE priority = :priority ORDER BY timestamp DESC")
     fun observeByPriority(priority: String): Flow<List<NotificationEntity>>
 
+    @Query("SELECT * FROM notifications ORDER BY timestamp DESC")
+    suspend fun getAll(): List<NotificationEntity>
+
     @Query("SELECT * FROM notifications WHERE id = :id")
     suspend fun getById(id: Long): NotificationEntity?
 

@@ -1,3 +1,3 @@
-- [x] Add unique Index to `NotificationEntity`
-- [x] Increment `NotiDatabase` version to 2
-- [x] Build and verify on Moto G67 5G
+- [ ] Transition `NotificationCard` to `OutlinedCard` with 0.5.dp border
+- [ ] Transition `TaskCard` to `OutlinedCard` with 0.5.dp border
+- [ ] Verify build and deploy to Moto G67 5G

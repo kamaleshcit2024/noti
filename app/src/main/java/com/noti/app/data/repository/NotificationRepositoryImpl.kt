@@ -22,6 +22,9 @@ class NotificationRepositoryImpl @Inject constructor(
     override suspend fun getById(id: Long): NotificationItem? =
         dao.getById(id)?.toDomain()
 
+    override suspend fun getAll(): List<NotificationItem> =
+        dao.getAll().map { it.toDomain() }
+
     override suspend fun insert(item: NotificationItem): Long =
         dao.insert(item.toEntity())
 

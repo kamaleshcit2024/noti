@@ -8,6 +8,7 @@ interface NotificationRepository {
     fun observeAll(): Flow<List<NotificationItem>>
     fun observeByPriority(priority: Priority): Flow<List<NotificationItem>>
     suspend fun getById(id: Long): NotificationItem?
+    suspend fun getAll(): List<NotificationItem>
     suspend fun insert(item: NotificationItem): Long
     suspend fun update(item: NotificationItem)
     suspend fun delete(id: Long)

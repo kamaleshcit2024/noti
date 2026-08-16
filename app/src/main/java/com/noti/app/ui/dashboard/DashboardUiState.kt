@@ -12,5 +12,7 @@ data class DashboardUiState(
     val pendingTaskCount: Int = 0,
     val completedTaskCount: Int = 0,
     val topItems: List<NotificationItem> = emptyList(),
+    val timeSavedMinutes: Int = 0,
+    val topApps: List<Pair<String, Int>> = emptyList(),
     val isLoading: Boolean = true
 )

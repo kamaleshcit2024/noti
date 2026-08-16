@@ -20,6 +20,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noti.app.ui.components.TaskCard
 
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.*
+import androidx.compose.ui.graphics.Color
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsState()
@@ -49,7 +56,7 @@ fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
                     )
                 }
                 items(state.pending, key = { it.id }) { task ->
-                    TaskCard(task = task, onComplete = { viewModel.complete(task.id) })
+                    TaskSwipeWrapper(task, { viewModel.complete(task.id) }, { viewModel.delete(task.id) })
                 }
             }
             if (state.completed.isNotEmpty()) {
@@ -63,9 +70,44 @@ fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
                     )
                 }
                 items(state.completed, key = { it.id }) { task ->
-                    TaskCard(task = task, onComplete = { viewModel.complete(task.id) })
+                    TaskSwipeWrapper(task, { viewModel.complete(task.id) }, { viewModel.delete(task.id) })
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TaskSwipeWrapper(task: com.noti.app.domain.model.Task, onComplete: () -> Unit, onDelete: () -> Unit) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = {
+            if (it == SwipeToDismissBoxValue.EndToStart) {
+                onDelete()
+                true
+            } else false
+        }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            val color = when (dismissState.dismissDirection) {
+                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
+                else -> Color.Transparent
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp)
+                    .background(color, MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onErrorContainer)
+            }
+        }
+    ) {
+        TaskCard(task = task, onComplete = onComplete)
     }
 }

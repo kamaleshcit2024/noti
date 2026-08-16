@@ -1,35 +1,48 @@
-# Implementation Plan: Deduplicate Notifications in Inbox
+# Implementation Plan: NOTI Pro Feature Suite
 
-The user reported that the app shows the same notification multiple times. This happens because `NotiListenerService` receives multiple events for the same notification (e.g., during updates or summary changes) and currently inserts a new record every time.
+This ambitious plan adds 6 major features to transform NOTI into a comprehensive personal assistant.
 
 ## User Review Required
 
-> [!NOTE]
-> **Deduplication Strategy**: I will implement content-based deduplication. If a notification arrives with the exact same Package Name, Title, and Text as an existing one, it will **update** the existing entry (refreshing the timestamp) instead of creating a duplicate. This ensures the Inbox stays clean while still showing the most recent activity.
+> [!CAUTION]
+> **Permissions**: Location and Activity Recognition features require background permissions. You will see system prompts to "Allow all the time" for background location.
+> **Privacy**: Semantic search and Smart Replies involve processing message content. This will be done locally whenever possible, but may use AI APIs if enabled.
 
 ## Proposed Changes
 
-### Data Layer
+### Phase 1: Contextual Priority (Location & Activity)
+- **Goal**: Make priority smart based on where you are.
+- **Dependencies**: Add Google Play Services Location.
+- **Logic**: Update `PersonalizedPriorityUseCase` to boost "Work" apps when at work coordinates and "Social" apps when at home.
+- **Activity**: Auto-mute non-critical notifications while "Driving".
 
-#### [MODIFY] [NotificationEntity.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/data/local/entity/NotificationEntity.kt)
-- Add a unique index on `packageName`, `title`, and `text` to the `@Entity` annotation.
-- This allows the database to enforce uniqueness of the content.
+### Phase 2: Smart Notification Digests
+- **Goal**: Bundle noise into scheduled reports.
+- **UI**: Add "Digest Schedule" in Settings (e.g., 8 AM, 12 PM, 6 PM).
+- **Logic**: Use `WorkManager` to collect LOW priority items and present them as a single "Digest" notification at the scheduled time.
 
-#### [MODIFY] [NotificationDao.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/data/local/dao/NotificationDao.kt)
-- Ensure the `insert` method uses `OnConflictStrategy.REPLACE`. (It already does, but the unique index will now trigger it for duplicates).
+### Phase 3: AI Smart Replies
+- **Goal**: One-tap replies for messages.
+- **Logic**: New `GenerateSmartRepliesUseCase`. The AI will suggest 3 short replies (e.g., "On my way", "I'll check later").
+- **UI**: Add reply chips to the `NotificationCard` in the Inbox.
 
-### Service Layer
+### Phase 4: Semantic Search
+- **Goal**: Search by meaning, not just words.
+- **Logic**: Improve the search filter to include related concepts (e.g., searching "Money" finds notifications about "Banks", "Bills", and "Payments").
 
-#### [MODIFY] [NotiListenerService.kt](file:///C:/Users/Kamalesh/OneDrive/Documents/notify/notify/app/src/main/java/com/noti/app/service/NotiListenerService.kt)
-- (Optional) Filter out common noisy notifications (like ongoing progress bars) if they don't have useful text.
+### Phase 5: Calendar Integration
+- **Goal**: Tasks to Calendar with one tap.
+- **UI**: Add "Add to Calendar" button on `TaskCard`.
+- **Logic**: Use Android `CalendarContract` to open the system calendar with pre-filled event details from the extracted task.
+
+### Phase 6: Home Screen Widgets
+- **Goal**: Productivity at a glance.
+- **Feature**: Implement a "Critical Tasks" widget showing the top 3 items you need to act on immediately.
 
 ## Verification Plan
 
-### Automated Steps
-- Build the app to verify the Room schema change (might require a migration or `fallbackToDestructiveMigration`).
-- Since it's a new app, `fallbackToDestructiveMigration` is likely already enabled or acceptable.
-
 ### Manual Verification
-- Send a test notification to the device.
-- Update that notification (e.g., by sending the same message again or an app updating its own notification).
-- Verify that only one entry exists in the "Inbox" and its timestamp reflects the latest update.
+1. **Location**: Travel to a "Work" zone and verify Slack priority increases.
+2. **Digest**: Set a digest for 1 minute from now, receive 3 low-priority pings, and verify they only appear at the scheduled time.
+3. **Reply**: Receive a WhatsApp demo message and verify AI suggests relevant replies.
+4. **Calendar**: Tap "Add to Calendar" on a task and verify the Calendar app opens with correct title/description.

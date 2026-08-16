@@ -95,6 +95,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.error.prone.annotations)
 
+    // ML
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

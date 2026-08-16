@@ -18,6 +18,9 @@ class TaskRepositoryImpl @Inject constructor(
     override fun observeByNotification(notificationId: Long): Flow<List<Task>> =
         dao.observeByNotification(notificationId).map { list -> list.map { it.toDomain() } }
 
+    override suspend fun countTasksForNotification(notificationId: Long): Int =
+        dao.countTasksForNotification(notificationId)
+
     override suspend fun insert(task: Task): Long = dao.insert(task.toEntity())
 
     override suspend fun update(task: Task) = dao.update(task.toEntity())
