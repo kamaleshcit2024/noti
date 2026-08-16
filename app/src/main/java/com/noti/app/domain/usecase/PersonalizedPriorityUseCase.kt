@@ -95,6 +95,17 @@ class PersonalizedPriorityUseCase @Inject constructor(
             reasons.add("Personal time at Home")
         }
 
+        // Activity context
+        if (userContext.activityType == "DRIVING") {
+            if (baseAiPriority == Priority.CRITICAL || baseAiPriority == Priority.HIGH) {
+                totalScore += 10f
+                reasons.add("Critical alert while Driving")
+            } else {
+                totalScore -= 30f
+                reasons.add("Muting non-critical while Driving")
+            }
+        }
+
         val finalScore = totalScore.toInt().coerceIn(0, 100)
         val finalPriority = when {
             finalScore >= 90 -> Priority.CRITICAL

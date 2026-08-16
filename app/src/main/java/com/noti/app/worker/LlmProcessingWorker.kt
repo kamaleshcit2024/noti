@@ -44,6 +44,7 @@ class LlmProcessingWorker @AssistedInject constructor(
         val focusMode = prefs.getString("focus_mode", "BALANCED") ?: "BALANCED"
         val quietStart = prefs.getInt("quiet_start", 22)
         val quietEnd = prefs.getInt("quiet_end", 7)
+        val digestsEnabled = prefs.getBoolean("digests_enabled", true)
         
         val baseUrl = when (providerName) {
             "HUGGING_FACE" -> "https://api-inference.huggingface.co/v1/chat/completions"
@@ -114,6 +115,7 @@ class LlmProcessingWorker @AssistedInject constructor(
                     personalizedNotification.copy(
                         summary = summary,
                         suggestedReplies = replies,
+                        isDigest = digestsEnabled && personalizedNotification.priority == Priority.LOW,
                         processedByLlm = true
                     )
                 )

@@ -30,7 +30,7 @@ class ContextManager @Inject constructor(
 
         return UserContext(
             locationType = locationType,
-            activityType = "STILL" // Placeholder for activity recognition
+            activityType = if (location != null && location.speed > 5f) "DRIVING" else "STILL"
         )
     }
 

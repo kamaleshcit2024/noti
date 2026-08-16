@@ -47,6 +47,16 @@
                 android:value="conversations|alerting" />
         </service>
 
+        <receiver android:name=".ui.widget.TasksWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tasks_widget_info" />
+        </receiver>
+
         <!-- Disable default WorkManager init so Hilt can provide its own Configuration -->
         <provider
             android:name="androidx.startup.InitializationProvider"

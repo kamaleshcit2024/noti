@@ -27,9 +27,10 @@ class InboxViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             repository.observeAll().collect { notifications ->
+                val visible = notifications.filter { !it.isDigest }
                 _uiState.update { it.copy(
-                    notifications = notifications,
-                    filtered = semanticFilterUseCase(notifications, it.searchQuery),
+                    notifications = visible,
+                    filtered = semanticFilterUseCase(visible, it.searchQuery),
                     isLoading = false
                 ) }
             }
